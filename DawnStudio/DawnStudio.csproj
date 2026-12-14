@@ -1,0 +1,39 @@
+<Project ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup><BaseIntermediateOutputPath>obj\Desktop\</BaseIntermediateOutputPath></PropertyGroup>
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <LangVersion>latest</LangVersion>
+    <PlatformTarget>x64</PlatformTarget>
+    <OutputPath>..\破晓模型工坊\</OutputPath>
+    <IntermediateOutputPath>obj\Desktop\</IntermediateOutputPath>
+    <Optimize>true</Optimize>
+    <Nullable>enable</Nullable>
+    <AssemblyName>破晓模型工坊</AssemblyName>
+    <RootNamespace>DawnStudio</RootNamespace>
+    <Version>1.0.0</Version>
+    <CodePage>65001</CodePage>
+    <DebugType>none</DebugType>
+    <NuGetAudit>false</NuGetAudit>
+    <ApplicationIcon>../DawnBuild/Dawn.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System"/>
+    <Reference Include="System.Core"/>
+    <Reference Include="System.Xml"/>
+    <Reference Include="System.Xaml"/>
+    <Reference Include="System.Web.Extensions"/>
+    <Reference Include="System.Windows.Forms"/>
+    <Reference Include="System.IO.Compression"/>
+    <Reference Include="System.IO.Compression.FileSystem"/>
+    <Reference Include="WindowsBase"/>
+    <Reference Include="PresentationCore"/>
+    <Reference Include="PresentationFramework"/>
+    <Page Include="MainWindow.xaml"/>
+    <Compile Include="Engine.cs"/>
+    <Compile Include="MainWindow.xaml.cs"/>
+    <EmbeddedResource Include="../DawnBuild/engine.zip"><LogicalName>engine.zip</LogicalName></EmbeddedResource>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets"/>
+</Project>

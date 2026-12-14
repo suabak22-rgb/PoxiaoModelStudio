@@ -1,0 +1,167 @@
+<Window x:Class="DawnStudio.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="破晓模型工坊" Width="1070" Height="754"
+ MinWidth="855" MinHeight="635" WindowStartupLocation="CenterScreen" Background="#F3F5FA" Foreground="#18263C"
+ FontFamily="Microsoft YaHei UI" FontSize="14" TextOptions.TextFormattingMode="Display" UseLayoutRounding="True">
+ <Window.Resources>
+  <Style TargetType="Button">
+   <Setter Property="Background" Value="White"/><Setter Property="BorderBrush" Value="#D8DEEA"/>
+   <Setter Property="Foreground" Value="#273953"/><Setter Property="Padding" Value="16,8"/>
+   <Setter Property="Cursor" Value="Hand"/><Setter Property="Template">
+    <Setter.Value><ControlTemplate TargetType="Button">
+     <Border x:Name="box" Background="{TemplateBinding Background}" CornerRadius="7" BorderThickness="1"
+             BorderBrush="{TemplateBinding BorderBrush}" Padding="{TemplateBinding Padding}">
+      <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center" RecognizesAccessKey="True"/>
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="box" Property="BorderBrush" Value="#6487F0"/><Setter TargetName="box" Property="Opacity" Value=".85"/></Trigger>
+      <Trigger Property="IsPressed" Value="True"><Setter TargetName="box" Property="Opacity" Value=".65"/></Trigger>
+      <Trigger Property="IsEnabled" Value="False"><Setter TargetName="box" Property="Opacity" Value=".45"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value>
+   </Setter>
+  </Style>
+  <Style x:Key="Hint" TargetType="TextBlock">
+   <Setter Property="Foreground" Value="#637189"/><Setter Property="FontSize" Value="13"/>
+   <Setter Property="VerticalAlignment" Value="Center"/>
+  </Style>
+  <Style TargetType="ListBoxItem">
+   <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template"><Setter.Value>
+    <ControlTemplate TargetType="ListBoxItem">
+     <Border x:Name="item" Background="Transparent" Margin="0,1,6,1" CornerRadius="8" Padding="10,6">
+      <ContentPresenter/>
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="item" Property="Background" Value="#F3F6FB"/></Trigger>
+      <Trigger Property="IsSelected" Value="True"><Setter TargetName="item" Property="Background" Value="#E7EFFE"/><Setter Property="Foreground" Value="#254FBA"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value></Setter>
+  </Style>
+ </Window.Resources>
+ <Grid Margin="24,16,24,17">
+  <Grid.RowDefinitions>
+   <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+  </Grid.RowDefinitions>
+  <DockPanel x:Name="Header" Margin="0,0,0,16">
+   <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="0,0,25,0">
+    <Viewbox Width="41" Height="41">
+     <Canvas Width="128" Height="128">
+      <Ellipse Width="128" Height="128" Fill="#141E33"/>
+      <Path Fill="#62E4CC" Data="M17 73 L60 21 80 48 61 44 40 73Z"/>
+      <Path Fill="#9C95FA" Data="M44 86 L86 44 112 81 88 68 60 100Z"/>
+      <Path Fill="White" Data="M36 81 L63 53 73 56 48 81Z"/>
+     </Canvas>
+    </Viewbox>
+    <TextBlock Text="破晓模型工坊" FontSize="21" FontWeight="Bold" VerticalAlignment="Center" Margin="10,0,0,0"/>
+   </StackPanel>
+   <Button DockPanel.Dock="Right" Content="刷新" Click="RefreshClick" Margin="8,2,0,2"/>
+   <Button DockPanel.Dock="Right" Content="打开 DB" Click="BrowseDb" Margin="8,2,0,2" ToolTip="选择 .db 索引或 _0.db 等分片，自动读取同目录的配套文件"/>
+   <Button DockPanel.Dock="Right" Content="选择目录" Click="BrowseRoot" Margin="8,2,0,2"/>
+   <TextBlock Text="资源库" VerticalAlignment="Center" Margin="0,0,10,0" FontWeight="SemiBold"/>
+   <TextBlock x:Name="RootPath" TextTrimming="CharacterEllipsis" Style="{StaticResource Hint}"/>
+  </DockPanel>
+  <Grid Grid.Row="1" x:Name="Controls">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="28*" MinWidth="235"/><ColumnDefinition Width="16"/><ColumnDefinition Width="72*"/></Grid.ColumnDefinitions>
+   <Border Background="White" CornerRadius="12" BorderBrush="#E1E6EF" BorderThickness="1" Padding="13,17,8,10">
+    <DockPanel>
+     <DockPanel DockPanel.Dock="Top" Margin="5,0,11,12">
+      <TextBlock x:Name="Library" Text="英雄库" FontSize="17" FontWeight="Bold"/>
+      <TextBlock x:Name="Count" Style="{StaticResource Hint}" HorizontalAlignment="Right"/>
+     </DockPanel>
+     <Border DockPanel.Dock="Top" Background="#F2F5FA" CornerRadius="7" Margin="2,0,8,12" Padding="10,9">
+      <DockPanel>
+       <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE721;" Margin="1,1,8,0" Foreground="#637189" VerticalAlignment="Center"/>
+       <Grid>
+        <TextBlock x:Name="Prompt" FontSize="13" Text="搜索英雄、皮肤或编号" Foreground="#77849B" IsHitTestVisible="False"/>
+        <TextBox x:Name="Search" FontSize="13" Background="Transparent" BorderThickness="0" Padding="0" TextChanged="SearchChanged"/>
+       </Grid>
+      </DockPanel>
+     </Border>
+     <Grid>
+      <ListBox x:Name="Heroes" BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="HeroChanged">
+       <ListBox.ItemTemplate><DataTemplate>
+        <Grid>
+         <Grid.ColumnDefinitions><ColumnDefinition Width="48"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+         <Border Background="#DDE6F6" Height="40" Width="40" CornerRadius="20" HorizontalAlignment="Left">
+          <Grid>
+           <TextBlock Text="{Binding Initial}" FontSize="16" Foreground="#506EB0" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+           <Ellipse><Ellipse.Fill><ImageBrush ImageSource="{Binding Icon}" Stretch="UniformToFill" AlignmentY="Top"/></Ellipse.Fill></Ellipse>
+          </Grid>
+         </Border>
+         <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+         <TextBlock Grid.Column="2" Text="{Binding Number}" FontSize="12" Foreground="#667994" VerticalAlignment="Center"/>
+        </Grid>
+       </DataTemplate></ListBox.ItemTemplate>
+      </ListBox>
+      <TextBlock x:Name="Empty" Text="没有匹配的英雄" Style="{StaticResource Hint}" HorizontalAlignment="Center" Visibility="Collapsed"/>
+     </Grid>
+    </DockPanel>
+   </Border>
+   <Border Grid.Column="2" Background="White" CornerRadius="12" BorderBrush="#E1E6EF" BorderThickness="1" Padding="16">
+    <Grid>
+     <Grid.RowDefinitions><RowDefinition Height="*" MinHeight="110" MaxHeight="289"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <Border CornerRadius="10">
+      <Border.Background>
+       <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.7">
+        <GradientStop Color="#12223E"/><GradientStop Color="#273B68" Offset=".55"/><GradientStop Color="#6663AC" Offset="1"/>
+       </LinearGradientBrush>
+      </Border.Background>
+      <Grid ClipToBounds="True">
+       <Grid.ColumnDefinitions><ColumnDefinition Width="53*"/><ColumnDefinition Width="47*"/></Grid.ColumnDefinitions>
+       <Viewbox Grid.Column="1" Margin="-15,-52,-20,-53" Opacity=".24">
+        <Grid Height="300" Width="300">
+         <Ellipse Stroke="#B8D3FC" StrokeThickness="1"/><Ellipse Stroke="#B8D3FC" StrokeThickness="1" Margin="27"/>
+         <Path Stroke="#B8D3FC" Data="M 0 150 L150 0 300 150 150 300Z M 150 0 L150 300 M0 150 L300 150"/>
+        </Grid>
+       </Viewbox>
+       <Image Grid.Column="1" x:Name="Portrait" Margin="0,3,10,0" Stretch="Uniform" VerticalAlignment="Bottom"/>
+       <StackPanel Margin="24,0,0,0" VerticalAlignment="Center">
+        <TextBlock x:Name="SkinTitle" Foreground="#90EFE0" FontWeight="SemiBold" FontSize="15" TextTrimming="CharacterEllipsis"/>
+        <TextBlock x:Name="HeroTitle" Foreground="White" FontSize="30" FontWeight="Bold" Margin="0,4,0,8" TextTrimming="CharacterEllipsis" Text="选择英雄"/>
+        <TextBlock x:Name="Package" Foreground="#D1DFF6" FontSize="13" TextTrimming="CharacterEllipsis"/>
+       </StackPanel>
+      </Grid>
+     </Border>
+     <StackPanel Grid.Row="1" Margin="4,16,4,0">
+      <DockPanel>
+       <TextBlock Text="皮肤造型" Width="88" FontWeight="SemiBold" VerticalAlignment="Center"/>
+       <ComboBox x:Name="Skins" Height="35" Padding="9,4" VerticalContentAlignment="Center" DisplayMemberPath="Label" SelectionChanged="SkinChanged"/>
+      </DockPanel>
+      <Border Background="#E5EAF2" Height="1" Margin="0,15"/>
+      <DockPanel>
+       <TextBlock Text="导出内容" Width="88" FontWeight="SemiBold" VerticalAlignment="Center"/>
+       <StackPanel Orientation="Horizontal">
+        <RadioButton x:Name="Full" Content="整页模型与贴图" GroupName="Scope" Checked="ScopeChanged" VerticalContentAlignment="Center"/>
+        <RadioButton x:Name="Only" Content="仅角色与贴图" GroupName="Scope" Checked="ScopeChanged" VerticalContentAlignment="Center" Margin="25,0,0,0"/>
+       </StackPanel>
+      </DockPanel>
+      <TextBlock x:Name="ScopeText" Margin="88,7,0,9" Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+      <CheckBox x:Name="Whole" Margin="88,0,0,0" Content="包含主包内所有网格和贴图" VerticalContentAlignment="Center" IsChecked="True"/>
+      <TextBlock Margin="88,5,0,0" x:Name="ShareHint" Style="{StaticResource Hint}" TextTrimming="CharacterEllipsis"/>
+      <Border Background="#E5EAF2" Height="1" Margin="0,14"/>
+      <DockPanel Margin="0,0,0,9">
+       <TextBlock Text="保存位置" Width="88" FontWeight="SemiBold" VerticalAlignment="Center"/>
+       <Button DockPanel.Dock="Right" Content="更改" Padding="14,6" Margin="10,0,0,0" Click="BrowseOutput"/>
+       <TextBlock x:Name="OutputPath" Style="{StaticResource Hint}" TextTrimming="CharacterEllipsis"/>
+      </DockPanel>
+      <DockPanel>
+       <TextBlock Text="Blender" Width="88" FontWeight="SemiBold" VerticalAlignment="Center"/>
+       <Button DockPanel.Dock="Right" Content="选择" Padding="14,6" Margin="10,0,0,0" Click="BrowseBlender"/>
+       <TextBlock x:Name="BlenderPath" Style="{StaticResource Hint}" TextTrimming="CharacterEllipsis"/>
+      </DockPanel>
+     </StackPanel>
+    </Grid>
+   </Border>
+  </Grid>
+  <DockPanel Grid.Row="2" Margin="0,16,0,0">
+   <Button x:Name="Export" DockPanel.Dock="Right" Width="154" Height="46" Foreground="White" FontSize="16" FontWeight="SemiBold" Background="#345ACB" BorderBrush="#345ACB" Content="一键导出 FBX" Click="ExportClick" IsEnabled="False"/>
+   <Button x:Name="Open" Content="打开目录" DockPanel.Dock="Right" Height="46" Margin="8,0,12,0" Click="OpenClick"/>
+   <StackPanel VerticalAlignment="Center" Margin="1,0,12,0">
+    <TextBlock x:Name="Status" Text="正在准备资源库…" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
+    <ProgressBar x:Name="Progress" Height="5" Margin="0,9,0,0" Background="#DEE5F0" BorderThickness="0" Foreground="#3972D8" Maximum="100"/>
+   </StackPanel>
+  </DockPanel>
+ </Grid>
+</Window>

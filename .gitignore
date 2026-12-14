@@ -1,0 +1,12 @@
+/DawnBuild/
+/pxlibs/
+/破晓模型工坊/
+**/bin/
+**/obj/
+**/__pycache__/
+*.db
+*.fbx
+*.blend
+*.zip
+*.exe
+*.pyc
